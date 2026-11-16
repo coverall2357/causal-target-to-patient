@@ -5,7 +5,7 @@ evidence tier (counts in labelling/sampling.py), with a fixed seed. The five
 pilot trials (PILOT_TRIALS) are left out. The same evidence file and seed
 always give the same set.
 
-Reads the latest ra_trial_evidence_*.csv and the ra_trials_*.csv with the same
+Reads the latest ra_trial_evidence_* and the ra_trials_* with the same
 date stamp from --data-dir. Writes, with today's date:
     labels/dev_set_YYYYMMDD.csv  nct_id, evidence tier, contrast class, phase,
                                  status, title
@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from causal_target_to_patient.files import latest_dated, stamp_of
+from causal_target_to_patient.files import latest_dated, read_dated, stamp_of
 from causal_target_to_patient.labelling.runs import refuse_overwrite
 from causal_target_to_patient.labelling.sampling import (
     DEV_SET_COUNTS,
@@ -48,9 +48,9 @@ def main():
 
     source = latest_dated(args.data_dir, "ra_trial_evidence")
     stamp = stamp_of(source)
-    evidence = pd.read_csv(source)
-    titles = pd.read_csv(args.data_dir / f"ra_trials_{stamp}.csv",
-                         usecols=["nct_id", "brief_title"])
+    evidence = read_dated(args.data_dir, "ra_trial_evidence", stamp)
+    titles = read_dated(args.data_dir, "ra_trials", stamp,
+                        columns=["nct_id", "brief_title"])
     print(f"Read {source.name}; leaving out the {len(PILOT_TRIALS)} pilot trials")
 
     pool = eligible_for_labelling(evidence)

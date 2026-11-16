@@ -7,7 +7,7 @@ PubMed, and adds our intervention mapping. Writes to --out-dir (default
     NCT*.json  the packet, exactly as the LLM will receive it
     NCT*.md    the same packet rendered for review
 
-Reads the latest ra_trial_contrasts_*.csv from --data-dir and the mapping files
+Reads the latest ra_trial_contrasts_* from --data-dir and the mapping files
 with the same date stamp. PubMed records are cached in <data-dir>/pubmed_cache.json.
 
 Usage:
@@ -25,7 +25,7 @@ from pathlib import Path
 import pandas as pd
 from dotenv import load_dotenv
 
-from causal_target_to_patient.files import latest_dated, stamp_of
+from causal_target_to_patient.files import latest_dated, read_dated, stamp_of
 from causal_target_to_patient.labelling.packet import (
     build_packet,
     intervention_mapping,
@@ -52,10 +52,10 @@ def main():
 
     source = latest_dated(args.data_dir, "ra_trial_contrasts")
     stamp = stamp_of(source)
-    contrasts = pd.read_csv(source)
-    interventions = pd.read_csv(args.data_dir / f"ra_interventions_{stamp}.csv")
-    name_molecules = pd.read_csv(args.data_dir / f"ra_name_molecules_{stamp}.csv")
-    molecule_targets = pd.read_csv(args.data_dir / f"ra_molecule_targets_{stamp}.csv")
+    contrasts = read_dated(args.data_dir, "ra_trial_contrasts", stamp)
+    interventions = read_dated(args.data_dir, "ra_interventions", stamp)
+    name_molecules = read_dated(args.data_dir, "ra_name_molecules", stamp)
+    molecule_targets = read_dated(args.data_dir, "ra_molecule_targets", stamp)
     print(f"Mapping files: {stamp}. Trials: {len(nct_ids)}")
 
     tables = pull_trial_evidence(get_engine(), nct_ids)

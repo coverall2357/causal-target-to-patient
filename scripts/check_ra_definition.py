@@ -3,7 +3,7 @@
 For every eligible trial, pulls from AACT whether 'Arthritis, Rheumatoid' is
 mapped directly from its conditions or only as an ancestor term, and whether
 its condition text names adult or juvenile RA. Joins the trial set and contrast
-class from the latest ra_trials_*.csv and ra_trial_contrasts_*.csv in
+class from the latest ra_trials_* and ra_trial_contrasts_* in
 --data-dir. Writes, with today's date:
     ra_definition_check_YYYYMMDD.csv   one row per eligible trial
 
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from causal_target_to_patient.files import latest_dated
+from causal_target_to_patient.files import latest_dated, read_dated, stamp_of
 from causal_target_to_patient.sources.aact import (
     get_engine,
     mentions_juvenile,
@@ -35,8 +35,10 @@ def main():
 
     trials_file = latest_dated(args.data_dir, "ra_trials")
     contrasts_file = latest_dated(args.data_dir, "ra_trial_contrasts")
-    trials = pd.read_csv(trials_file, usecols=["nct_id", "brief_title", "trial_set"])
-    contrasts = pd.read_csv(contrasts_file, usecols=["nct_id", "contrast_class"])
+    trials = read_dated(args.data_dir, "ra_trials", stamp_of(trials_file),
+                        columns=["nct_id", "brief_title", "trial_set"])
+    contrasts = read_dated(args.data_dir, "ra_trial_contrasts", stamp_of(contrasts_file),
+                           columns=["nct_id", "contrast_class"])
 
     m = pull_ra_condition_matches(get_engine())
     if not m.mesh_type_available.iloc[0]:

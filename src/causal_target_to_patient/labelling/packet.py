@@ -175,7 +175,7 @@ def intervention_mapping(
     """Our pipeline's view of a trial: roles, mapped molecules, targets, contrast.
 
     `interventions` is ra_interventions_*; `name_molecules`, `molecule_targets`
-    and `contrasts` are the outputs of map_ra_interventions.py.
+    and `contrasts` are the outputs of steps.map_interventions.
     """
     contrast = contrasts[contrasts.nct_id == nct_id]
     out = (_records(contrast, ("contrast_class", "contrast_targets"))[0]

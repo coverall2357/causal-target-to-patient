@@ -10,7 +10,7 @@ The mapping from trial interventions to targets is mostly automatic (ChEMBL), bu
 | `intervention_overrides.csv` | intervention name | Maps a trial's intervention name to a name to look up (aliases, development codes, brand names), or `EXCLUDE`s it (drug classes, procedures, non-RA trials). |
 | `excluded_therapies.csv` | molecule | Conventional and symptomatic therapies that are never counted as the thing a trial tests: csDMARDs, glucocorticoids, NSAIDs, supportive care. |
 | `unmapped_decisions.csv` | drug | Drugs deliberately left without a target, and why, so absence is a recorded decision rather than a gap. |
-| `excluded_trials.csv` | trial | Trials in RA patients that don't test RA disease activity (treating a complication such as interstitial lung disease, osteoporosis, or dry eye). `pull_ra_trials.py` gives them trial set `excluded`, with their reason. |
+| `excluded_trials.csv` | trial | Trials in RA patients that don't test RA disease activity (treating a complication such as interstitial lung disease, osteoporosis, or dry eye). The workflow's pull step gives them trial set `excluded`, with their reason. |
 
 `expected_mechanisms.csv` and `mechanism_groups.csv` are curated too, but they serve the coverage check and the mechanism grouping, and have their own provenance columns.
 

@@ -1,6 +1,6 @@
 """List the tested interventions that still need curating.
 
-Reads the latest mapping outputs from --data-dir (ra_trial_contrasts_*.csv and
+Reads the latest mapping outputs from --data-dir (ra_trial_contrasts_* and
 the ra_interventions, ra_name_molecules, and ra_molecule_targets files with the
 same date stamp) and curated/trials/unmapped_decisions.csv. Writes:
     curation_worklist_YYYYMMDD.csv   (same stamp as the mapping outputs)
@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from causal_target_to_patient.files import latest_dated, stamp_of
+from causal_target_to_patient.files import latest_dated, read_dated, stamp_of
 from causal_target_to_patient.curation import curation_worklist
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -34,11 +34,11 @@ def main():
 
     source = latest_dated(args.data_dir, "ra_trial_contrasts")
     stamp = stamp_of(source)
-    read = lambda name: pd.read_csv(args.data_dir / f"{name}_{stamp}.csv")  # noqa: E731
+    read = lambda name: read_dated(args.data_dir, name, stamp)  # noqa: E731
     decided = set(pd.read_csv(DECISIONS).name) if DECISIONS.exists() else set()
 
     worklist = curation_worklist(read("ra_interventions"), read("ra_name_molecules"),
-                                 read("ra_molecule_targets"), pd.read_csv(source), decided)
+                                 read("ra_molecule_targets"), read("ra_trial_contrasts"), decided)
 
     print(f"Mapping outputs: {stamp}. Already decided (left out): {len(decided)}\n")
     summary = worklist.groupby("kind").agg(items=("item", "size"),

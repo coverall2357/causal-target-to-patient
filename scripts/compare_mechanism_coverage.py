@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from causal_target_to_patient.files import latest_dated, stamp_of
+from causal_target_to_patient.files import latest_dated, read_dated, stamp_of
 from causal_target_to_patient.coverage import (
     PIPELINE_ONLY,
     REFERENCE_ONLY,
@@ -49,8 +49,8 @@ def main():
 
     contrasts_path = latest_dated(args.data_dir, "ra_trial_contrasts")
     stamp = stamp_of(contrasts_path)
-    contrasts = pd.read_csv(contrasts_path)
-    targets = pd.read_csv(args.data_dir / f"ra_molecule_targets_{stamp}.csv")
+    contrasts = read_dated(args.data_dir, "ra_trial_contrasts", stamp)
+    targets = read_dated(args.data_dir, "ra_molecule_targets", stamp)
     chembl = pd.read_csv(latest_dated(args.data_dir, "chembl_ra_indications"))
     groups = load_groups(pd.read_csv(CURATED / "mechanism_groups.csv"))
     expected = pd.read_csv(CURATED / "expected_mechanisms.csv")

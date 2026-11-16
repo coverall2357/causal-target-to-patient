@@ -28,7 +28,7 @@ DEV_SET_COUNTS = {
 
 
 def eligible_for_labelling(evidence: pd.DataFrame) -> pd.DataFrame:
-    """Labelling trials that test a contrast, from ra_trial_evidence_*.csv."""
+    """Labelling trials that test a contrast, from ra_trial_evidence_*."""
     keep = evidence.trial_set.eq("labelling") & evidence.contrast_class.isin(TEST_CLASSES)
     return evidence[keep]
 
