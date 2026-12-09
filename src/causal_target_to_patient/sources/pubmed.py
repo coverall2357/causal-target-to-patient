@@ -1,7 +1,9 @@
-"""Fetch PubMed abstracts by PMID through NCBI E-utilities.
+"""Search PubMed and fetch abstracts through NCBI E-utilities.
 
-Uses efetch (https://www.ncbi.nlm.nih.gov/books/NBK25499/). Records are cached
-in a JSON file keyed by PMID, so reruns don't repeat requests. NCBI allows 3
+Uses esearch and efetch (https://www.ncbi.nlm.nih.gov/books/NBK25499/).
+Records are cached in a JSON file keyed by PMID, and searches in a second JSON
+file (<cache>_searches.json) keyed by query and size, so reruns don't repeat
+requests. NCBI allows 3
 requests a second without an API key and 10 with one; set NCBI_API_KEY in .env
 to use a key.
 """
@@ -14,6 +16,7 @@ from pathlib import Path
 import requests
 
 EFETCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+ESEARCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 BATCH_SIZE = 100
 
 
@@ -27,7 +30,8 @@ def _text(element: ET.Element | None) -> str:
 def parse_pubmed_xml(xml_text: str) -> list[dict]:
     """Parse an efetch PubmedArticleSet into one record per article.
 
-    Each record has pmid, title, journal, year, publication_types, and abstract.
+    Each record has pmid, title, journal, year, publication_types, mesh_terms
+    (descriptor names), and abstract.
     Structured abstracts keep their section labels ("RESULTS: ...").
     """
     records = []
@@ -50,6 +54,9 @@ def parse_pubmed_xml(xml_text: str) -> list[dict]:
             "publication_types": [
                 _text(t) for t in info.findall("PublicationTypeList/PublicationType")
             ],
+            "mesh_terms": [
+                _text(d) for d in citation.findall("MeshHeadingList/MeshHeading/DescriptorName")
+            ],
             "abstract": "\n".join(sections),
         })
     return records
@@ -66,8 +73,44 @@ class PubmedClient:
             json.loads(self.cache_path.read_text()) if self.cache_path.exists() else {}
         )
 
+        self.search_cache_path = self.cache_path.with_name(
+            self.cache_path.stem + "_searches.json")
+        self.search_cache = (
+            json.loads(self.search_cache_path.read_text())
+            if self.search_cache_path.exists() else {}
+        )
+
     def save(self) -> None:
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
         self.cache_path.write_text(json.dumps(self.cache))
+        self.search_cache_path.write_text(json.dumps(self.search_cache))
+
+    def search(self, term: str, retmax: int) -> dict:
+        """Top PMIDs for a query by PubMed Best Match, plus the total count.
+
+        Returns {count, pmids, warnings}; warnings lists phrases PubMed could
+        not find or ignored, which flags synonyms that matched nothing.
+        Sent as POST, since long OR lists can exceed URL limits.
+        """
+        key = f"{retmax}|{term}"
+        if key not in self.search_cache:
+            data = {"db": "pubmed", "term": term, "retmax": retmax,
+                    "sort": "relevance", "retmode": "json"}
+            if self.api_key:
+                data["api_key"] = self.api_key
+            response = requests.post(ESEARCH_URL, data=data, timeout=60)
+            response.raise_for_status()
+            result = response.json()["esearchresult"]
+            if "ERROR" in result:
+                raise RuntimeError(f"PubMed search failed: {result['ERROR']}")
+            warn = result.get("warninglist", {})
+            self.search_cache[key] = {
+                "count": int(result["count"]),
+                "pmids": result["idlist"],
+                "warnings": sorted({w for v in warn.values() for w in v}),
+            }
+            time.sleep(self.pause)
+        return self.search_cache[key]
 
     def abstracts(self, pmids: list[str]) -> dict[str, dict]:
         """Return records for the given PMIDs, fetching only those not cached.

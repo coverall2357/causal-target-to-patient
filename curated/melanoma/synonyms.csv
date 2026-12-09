@@ -1,0 +1,177 @@
+symbol,term,kind,use
+BCL2,BCL2,approved_symbol,yes
+BCL2,BCL2 apoptosis regulator,approved_name,yes
+BCL2,Bcl-2,alias_symbol,yes
+BCL2,PPP1R50,alias_symbol,yes
+BCL2,"protein phosphatase 1, regulatory subunit 50",alias_name,yes
+BCL2,B-cell CLL/lymphoma 2,prev_name,yes
+BCL2,"BCL2, apoptosis regulator",prev_name,yes
+BRAF,BRAF,approved_symbol,yes
+BRAF,"B-Raf proto-oncogene, serine/threonine kinase",approved_name,yes
+BRAF,BRAF1,alias_symbol,yes
+BRAF,BRAF-1,alias_symbol,yes
+BRAF,v-raf murine sarcoma viral oncogene homolog B,prev_name,yes
+CD274,CD274,approved_symbol,yes
+CD274,CD274 molecule,approved_name,yes
+CD274,B7-H,alias_symbol,yes
+CD274,B7H1,alias_symbol,yes
+CD274,PD-L1,alias_symbol,yes
+CD274,PDL1,alias_symbol,yes
+CD274,B7-H1,alias_symbol,yes
+CD274,PDCD1LG1,prev_symbol,yes
+CD274,B7 homolog 1,alias_name,yes
+CD274,programmed cell death 1 ligand 1,prev_name,yes
+CD274,CD274 antigen,prev_name,yes
+CTLA4,CTLA4,approved_symbol,yes
+CTLA4,cytotoxic T-lymphocyte associated protein 4,approved_name,yes
+CTLA4,CD152,alias_symbol,yes
+CTLA4,CD,alias_symbol,no
+CTLA4,GSE,alias_symbol,no
+CTLA4,CTLA-4,alias_symbol,yes
+CTLA4,CELIAC3,prev_symbol,yes
+CTLA4,IDDM12,prev_symbol,yes
+CTLA4,gluten-sensitive enteropathy,alias_name,yes
+CTLA4,celiac disease,alias_name,yes
+CTLA4,celiac disease 3,prev_name,yes
+CTLA4,insulin-dependent diabetes mellitus 12,prev_name,yes
+FLT1,FLT1,approved_symbol,yes
+FLT1,fms related receptor tyrosine kinase 1,approved_name,yes
+FLT1,VEGFR1,alias_symbol,yes
+FLT1,FLT,prev_symbol,no
+FLT1,vascular endothelial growth factor receptor 1,alias_name,yes
+FLT1,vascular permeability factor receptor,alias_name,yes
+FLT1,fms-related tyrosine kinase 1 (vascular endothelial growth factor/vascular permeability factor receptor),prev_name,yes
+FLT1,fms-related tyrosine kinase 1,prev_name,yes
+FLT1,fms related tyrosine kinase 1,prev_name,yes
+FLT4,FLT4,approved_symbol,yes
+FLT4,fms related receptor tyrosine kinase 4,approved_name,yes
+FLT4,VEGFR3,alias_symbol,yes
+FLT4,PCL,alias_symbol,no
+FLT4,VEGFR-3,alias_symbol,yes
+FLT4,vascular endothelial growth factor receptor 3,alias_name,yes
+FLT4,VEGF receptor-3,alias_name,yes
+FLT4,Feline McDonough Sarcoma (FMS)-like tyrosine kinase 4,alias_name,yes
+FLT4,primary congenital lymphedema,alias_name,yes
+FLT4,fms-related tyrosine kinase 4,prev_name,yes
+FLT4,fms related tyrosine kinase 4,prev_name,yes
+HRH2,HRH2,approved_symbol,yes
+HRH2,histamine receptor H2,approved_name,yes
+IDO1,IDO1,approved_symbol,yes
+IDO1,"indoleamine 2,3-dioxygenase 1",approved_name,yes
+IDO1,IDO,prev_symbol,yes
+IDO1,INDO,prev_symbol,no
+IDO1,"indoleamine-pyrrole 2,3 dioxygenase",prev_name,yes
+IFNAR1,IFNAR1,approved_symbol,yes
+IFNAR1,interferon alpha and beta receptor subunit 1,approved_name,yes
+IFNAR1,IFRC,alias_symbol,yes
+IFNAR1,IFNAR,prev_symbol,yes
+IFNAR1,IFNalpha/beta receptor 1,alias_name,yes
+IFNAR1,type I interferon receptor 1,alias_name,yes
+IFNAR1,interferon alpha/beta receptor 1,alias_name,yes
+IFNAR1,"interferon (alpha, beta and omega) receptor 1",prev_name,yes
+IFNAR2,IFNAR2,approved_symbol,yes
+IFNAR2,interferon alpha and beta receptor subunit 2,approved_name,yes
+IFNAR2,IFNABR,prev_symbol,yes
+IFNAR2,interferon alpha/beta receptor 2,alias_name,yes
+IFNAR2,IFNalpha/beta receptor subunit 2,alias_name,yes
+IFNAR2,type I interferon receptor 2,alias_name,yes
+IFNAR2,"interferon (alpha, beta and omega) receptor 2",prev_name,yes
+IL2RA,IL2RA,approved_symbol,yes
+IL2RA,interleukin 2 receptor subunit alpha,approved_name,yes
+IL2RA,CD25,alias_symbol,yes
+IL2RA,IL2R,prev_symbol,yes
+IL2RA,IDDM10,prev_symbol,yes
+IL2RA,insulin-dependent diabetes mellitus 10,prev_name,yes
+IL2RA,"interleukin 2 receptor, alpha",prev_name,yes
+IL2RB,IL2RB,approved_symbol,yes
+IL2RB,interleukin 2 receptor subunit beta,approved_name,yes
+IL2RB,CD122,alias_symbol,yes
+IL2RB,IL15RB,prev_symbol,yes
+IL2RB,"interleukin 15 receptor, beta",prev_name,yes
+IL2RB,"interleukin 2 receptor, beta",prev_name,yes
+IL2RG,IL2RG,approved_symbol,yes
+IL2RG,interleukin 2 receptor subunit gamma,approved_name,yes
+IL2RG,CD132,alias_symbol,yes
+IL2RG,SCIDX1,prev_symbol,yes
+IL2RG,IMD4,prev_symbol,yes
+IL2RG,CIDX,prev_symbol,yes
+IL2RG,severe combined immunodeficiency,prev_name,yes
+IL2RG,"combined immunodeficiency, X-linked",prev_name,yes
+IL2RG,"interleukin 2 receptor, gamma",prev_name,yes
+KDR,KDR,approved_symbol,yes
+KDR,kinase insert domain receptor,approved_name,yes
+KDR,FLK1,alias_symbol,yes
+KDR,VEGFR,alias_symbol,yes
+KDR,VEGFR2,alias_symbol,yes
+KDR,CD309,alias_symbol,yes
+KDR,vascular endothelial growth factor receptor 2,alias_name,yes
+KDR,fetal liver kinase 1,alias_name,yes
+KDR,kinase insert domain receptor (a type III receptor tyrosine kinase),prev_name,yes
+KIT,KIT,approved_symbol,no
+KIT,"KIT proto-oncogene, receptor tyrosine kinase",approved_name,yes
+KIT,CD117,alias_symbol,yes
+KIT,SCFR,alias_symbol,yes
+KIT,C-Kit,alias_symbol,yes
+KIT,PBT,prev_symbol,no
+KIT,mast/stem cell growth factor receptor Kit,alias_name,yes
+KIT,piebald trait,prev_name,yes
+KIT,v-kit Hardy-Zuckerman 4 feline sarcoma viral oncogene homolog,prev_name,yes
+LAG3,LAG3,approved_symbol,yes
+LAG3,lymphocyte activating 3,approved_name,yes
+LAG3,CD223,alias_symbol,yes
+LAG3,lymphocyte-activation gene 3,prev_name,yes
+MAP2K1,MAP2K1,approved_symbol,yes
+MAP2K1,mitogen-activated protein kinase kinase 1,approved_name,yes
+MAP2K1,MEK1,alias_symbol,yes
+MAP2K1,MAPKK1,alias_symbol,yes
+MAP2K1,MKK1,alias_symbol,yes
+MAP2K1,PRKMK1,prev_symbol,yes
+MAP2K1,MAPK/ERK kinase 1,alias_name,yes
+MAP2K1,MAP kinase kinase 1,alias_name,yes
+MAP2K1,dual specificity mitogen-activated protein kinase kinase 1,alias_name,yes
+MAP2K2,MAP2K2,approved_symbol,yes
+MAP2K2,mitogen-activated protein kinase kinase 2,approved_name,yes
+MAP2K2,MEK2,alias_symbol,yes
+MAP2K2,MKK2,alias_symbol,yes
+MAP2K2,PRKMK2,prev_symbol,yes
+MAP2K2,MAP kinase kinase 2,alias_name,yes
+PDCD1,PDCD1,approved_symbol,yes
+PDCD1,programmed cell death 1,approved_name,yes
+PDCD1,CD279,alias_symbol,yes
+PDCD1,PD1,alias_symbol,yes
+PDCD1,hSLE1,alias_symbol,yes
+PDCD1,PD-1,alias_symbol,yes
+PDCD1,SLEB2,prev_symbol,yes
+PDCD1,systemic lupus erythematosus susceptibility 2,prev_name,yes
+PDGFRB,PDGFRB,approved_symbol,yes
+PDGFRB,platelet derived growth factor receptor beta,approved_name,yes
+PDGFRB,JTK12,alias_symbol,yes
+PDGFRB,CD140b,alias_symbol,yes
+PDGFRB,PDGFR1,alias_symbol,yes
+PDGFRB,PDGFR,prev_symbol,yes
+PDGFRB,"platelet-derived growth factor receptor, beta polypeptide",prev_name,yes
+RAF1,RAF1,approved_symbol,yes
+RAF1,"Raf-1 proto-oncogene, serine/threonine kinase",approved_name,yes
+RAF1,Raf-1,alias_symbol,yes
+RAF1,c-Raf,alias_symbol,yes
+RAF1,CRAF,alias_symbol,yes
+RAF1,"C-Raf proto-oncogene, serine/threonine kinase",alias_name,yes
+RAF1,v-raf-1 murine leukemia viral oncogene homolog 1,prev_name,yes
+TIGIT,TIGIT,approved_symbol,yes
+TIGIT,T cell immunoreceptor with Ig and ITIM domains,approved_name,yes
+TIGIT,FLJ39873,alias_symbol,yes
+TIGIT,DKFZp667A205,alias_symbol,yes
+TIGIT,VSIG9,prev_symbol,yes
+TIGIT,VSTM3,prev_symbol,yes
+TIGIT,"VSIG9, VSTM3",prev_name,yes
+TLR9,TLR9,approved_symbol,yes
+TLR9,toll like receptor 9,approved_name,yes
+TLR9,CD289,alias_symbol,yes
+TLR9,toll-like receptor 9,prev_name,yes
+KIT,KIT mutation,manual,yes
+KIT,KIT-mutant,manual,yes
+KIT,KIT mutant,manual,yes
+MAP2K1,MEK,manual,yes
+HRH2,H2 receptor,manual,yes
+HRH2,histamine H2 receptor,manual,yes
+HRH2,H2R,manual,yes
