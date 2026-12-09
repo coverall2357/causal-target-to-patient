@@ -62,6 +62,13 @@ cp .env.example .env        # add AACT_USER and AACT_PASSWORD
 pytest -q tests
 ```
 
+To run the notebooks, which need only the repository (no AACT account or API keys):
+
+```bash
+pip install -e ".[notebooks]"
+jupyter lab notebooks/
+```
+
 Optional keys in `.env`:
 - `ANTHROPIC_API_KEY` for outcome labelling
 - `NCBI_API_KEY` for faster PubMed requests
@@ -96,6 +103,8 @@ python scripts/label_trials.py --data-dir $D --nct-ids NCT00413660
 | `scripts/` | Curation, labelling and diagnostic scripts |
 | `curated/trials/` | Hand-curated mappings, exclusions and decisions, with provenance |
 | `data/` | The published RA trial-to-target map (CC BY-SA 4.0) |
+| `notebooks/` | One notebook per rung, run on the published data only |
+| `docs/rungs/` | One write-up per rung |
 | `docs/curation/` | Curation rules and one log per batch |
 | `tests/` | Unit tests, plus provenance checks on the curated files |
 

@@ -163,3 +163,43 @@ def summary(trials: pd.DataFrame, trial_targets: pd.DataFrame) -> dict:
         "chembl_molecules_mapped": int(mapped.molecule_chembl_id.nunique()),
         "curated_mechanism_rows": int((mapped.mechanism_source == "curated").sum()),
     }
+
+
+def contrast_tests(trials: pd.DataFrame) -> pd.DataFrame:
+    """The contrast tests: labelling trials that compare different targets."""
+    return trials[(trials.trial_set == "labelling")
+                  & trials.contrast_class.isin(TEST_CLASSES)].copy()
+
+
+def mechanisms_tested(trials: pd.DataFrame, trial_targets: pd.DataFrame,
+                      groups: dict[str, str]) -> pd.DataFrame:
+    """One row per contrast test and mechanism it tests.
+
+    Targets are grouped into mechanisms with curated/trials/mechanism_groups.csv
+    (via coverage.to_mechanisms): the JAK family, for example, is one
+    mechanism, whichever JAKs a drug's ChEMBL record lists. A test of a
+    multi-target drug counts towards every mechanism it touches.
+
+    Columns: nct_id, mechanism, n_mechanisms (how many the test touches).
+    """
+    from causal_target_to_patient.coverage import to_mechanisms
+
+    info = (trial_targets.dropna(subset=["target_chembl_id"])
+            .drop_duplicates("target_chembl_id").set_index("target_chembl_id"))
+    genes, names = info.gene_symbols.to_dict(), info.target_pref_name.to_dict()
+
+    def mechanisms(contrast_targets):
+        found = set()
+        for target in str(contrast_targets).split(";"):
+            if target.startswith("GENE:"):
+                found |= to_mechanisms(target[5:], groups)
+            else:
+                found |= to_mechanisms(genes.get(target), groups, names.get(target))
+        return sorted(found)
+
+    tests = contrast_tests(trials)
+    rows = [{"nct_id": n, "mechanism": m}
+            for n, ts in zip(tests.nct_id, tests.contrast_targets) for m in mechanisms(ts)]
+    long = pd.DataFrame(rows, columns=["nct_id", "mechanism"])
+    long["n_mechanisms"] = long.groupby("nct_id").mechanism.transform("size")
+    return long

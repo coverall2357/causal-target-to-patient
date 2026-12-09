@@ -127,3 +127,28 @@ def test_summary_counts_tests_in_labelling_trials_only():
     assert counts["genes_tested"] == 3            # TNF, TGTX, ABC
     assert counts["chembl_molecules_mapped"] == 1  # adalimumab; drug X has no ChEMBL ID
     assert counts["curated_mechanism_rows"] == 1
+
+
+def test_mechanisms_tested_groups_targets_and_counts_each_test_once_per_mechanism():
+    from causal_target_to_patient.release import contrast_tests, mechanisms_tested
+
+    trials = pd.DataFrame([
+        {"nct_id": "NCT1", "trial_set": "labelling", "contrast_class": "target_contrast",
+         "contrast_targets": "T_JAK1;T_JAK2"},
+        {"nct_id": "NCT2", "trial_set": "labelling", "contrast_class": "head_to_head",
+         "contrast_targets": "T_TNF;GENE:ABC"},
+        {"nct_id": "NCT3", "trial_set": "context", "contrast_class": "target_contrast",
+         "contrast_targets": "T_TNF"},
+        {"nct_id": "NCT4", "trial_set": "labelling", "contrast_class": "same_target",
+         "contrast_targets": None},
+    ])
+    trial_targets = pd.DataFrame([
+        {"target_chembl_id": "T_JAK1", "gene_symbols": "JAK1", "target_pref_name": "JAK1"},
+        {"target_chembl_id": "T_JAK2", "gene_symbols": "JAK2", "target_pref_name": "JAK2"},
+        {"target_chembl_id": "T_TNF", "gene_symbols": "TNF", "target_pref_name": "TNF"},
+    ])
+    groups = {"JAK1": "JAK family", "JAK2": "JAK family", "TNF": "TNF"}
+    assert contrast_tests(trials).nct_id.tolist() == ["NCT1", "NCT2"]
+    long = mechanisms_tested(trials, trial_targets, groups)
+    assert long.values.tolist() == [["NCT1", "JAK family", 1],
+                                    ["NCT2", "ABC", 2], ["NCT2", "TNF", 2]]

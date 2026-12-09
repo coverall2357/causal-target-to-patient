@@ -22,6 +22,16 @@ dependencies = [
 dev = [
     "pytest",
 ]
+notebooks = [
+    "ipykernel",
+    "jupyterlab",
+    "matplotlib",
+    "nbclient",
+    "nbformat",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
