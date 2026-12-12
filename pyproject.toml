@@ -9,12 +9,15 @@ description = "Causal methods across therapeutic discovery and development"
 requires-python = ">=3.12"
 dependencies = [
     "anthropic",
+    "econml",
     "pandas",
     "pyarrow",
     "sqlalchemy",
     "psycopg2",
     "python-dotenv",
+    "pyyaml",
     "requests",
+    "rpy2",
     "tqdm",
 ]
 
@@ -34,4 +37,5 @@ notebooks = [
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "analyses"]
+addopts = "--import-mode=importlib"
