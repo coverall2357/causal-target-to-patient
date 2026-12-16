@@ -35,7 +35,9 @@ Writing these down first is what separates a test from a fishing trip.
   primary endpoint, on an absolute scale.
   - Main: difference in restricted mean survival time (RMST) up to a horizon.
   - Secondary: difference in 12-month survival.
-  - Exploratory: objective response (CR or PR).
+  - Exploratory: objective response (CR or PR), in everyone randomized; NE
+    and blank count as non-responders, as in the trials' own reporting
+    (decided 2026-12-16).
   - The horizon is chosen from OAK's survival curves and follow-up (first
     notebook step): long enough to capture the difference, short enough that
     many patients are still followed in both arms.
@@ -57,6 +59,7 @@ Writing these down first is what separates a test from a fishing trip.
 - **Analysis population:** how the trial populations narrow to the analysis set, recorded as a flow table.
 - **Balance check (Table 1):** randomization balances the full trial, not necessarily the biopsy subset.
 - **Missingness:** who lacks molecular data, and whether that relates to arm or outcome (if so, the biopsy subset is a biased sample).
+  - Already seen: a usable response is missing for 30 atezolizumab and 74 docetaxel patients in OAK (blank or NE), and for 10 vs 22 in POPLAR, so response is analysed in everyone randomized rather than only the evaluable.
 - **Covariates:** pre-treatment only; sensible transforms (e.g. log TMB); the 28 correlated signatures cut to a few chosen in advance.
 - **Treatment assignment probabilities:** known from the randomization, used directly rather than estimated.
 
