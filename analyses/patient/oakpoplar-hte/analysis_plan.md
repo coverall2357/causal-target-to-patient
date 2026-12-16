@@ -16,6 +16,42 @@ Pin down the estimand before touching the data:
 
 Writing these down first is what separates a test from a fishing trip.
 
+**Decisions so far:**
+- **Treatment contrast:** atezolizumab vs docetaxel (the only one available).
+- **Trials:** OAK (850 patients) for discovery, POPLAR (287) for validation.
+  OAK gives the main analysis its power and is the only trial with PD-L1, so
+  any PD-L1 finding cannot be validated in POPLAR. (Decided 2026-12-11.)
+- **Two models** (decided 2026-12-11):
+  1. a *portable* model using only covariates both trials share (clinical
+     variables and blood TMB), trained on OAK and validated in POPLAR;
+  2. a *full OAK* model that adds PD-L1, validated within OAK only
+     (cross-fitting, calibration, RATE on held-out folds).
+  Comparing them shows how much PD-L1 adds beyond the shared covariates.
+  POPLAR's PD-L1 was measured in the trial but is not in the released table;
+  getting it would mean redoing the POPLAR analysis inside Vivli (Roche's
+  terms forbid linking Vivli data to the public table). Revisit only if PD-L1
+  turns out to carry most of the heterogeneity.
+- **Outcome and scale** (decided 2026-12-11): overall survival, the trials'
+  primary endpoint, on an absolute scale.
+  - Main: difference in restricted mean survival time (RMST) up to a horizon.
+  - Secondary: difference in 12-month survival.
+  - Exploratory: objective response (CR or PR).
+  - The horizon is chosen from OAK's survival curves and follow-up (first
+    notebook step): long enough to capture the difference, short enough that
+    many patients are still followed in both arms.
+  - OS includes the effect of later treatment (many docetaxel patients later
+    received immunotherapy), so the contrast is "atezolizumab first vs
+    docetaxel first".
+- **Candidate effect modifiers** (decided 2026-12-16), named before looking at
+  any outcome-by-covariate results:
+  - Primary: PD-L1 (full OAK model only), blood TMB, EGFR mutation.
+  - Secondary: smoking history, histology (squamous vs non-squamous), and a
+    combined prognosis score built from ECOG, tumor burden and number of
+    metastatic sites.
+  - Left out: KRAS (missing for 588 of 850 in OAK) and ALK (only 2 positive).
+  - Every other column is used as a covariate for adjustment, not as a named
+    modifier; anything found there is reported as exploratory.
+
 ## 1. Pre-processing
 
 - **Analysis population:** how the trial populations narrow to the analysis set, recorded as a flow table.
