@@ -110,3 +110,22 @@ def test_rmst_matches_lifelines_and_a_bootstrap():
         boot.append(survival._rmst_and_variance(
             KaplanMeierFitter().fit(sample["months"], sample["died"]), 18)[0])
     assert variance == pytest.approx(np.var(boot, ddof=1), rel=0.25)
+
+
+def test_pseudo_observations_average_to_the_pooled_rmst_and_match_kaplan_meier():
+    from lifelines import KaplanMeierFitter
+    from causal_target_to_patient.patient.survival import _km_rmst, rmst_pseudo_observations
+
+    rng = np.random.default_rng(3)
+    n = 300
+    true = rng.exponential(10, n)
+    cens = rng.exponential(25, n)
+    frame = pd.DataFrame({"t": np.minimum(true, cens), "e": (true <= cens).astype(int)})
+    horizon = 12.0
+    pseudo = rmst_pseudo_observations(frame, "t", "e", horizon)
+    whole = KaplanMeierFitter().fit(frame["t"], frame["e"])
+    from lifelines.utils import restricted_mean_survival_time
+    expected = restricted_mean_survival_time(whole, t=horizon)
+    assert abs(_km_rmst(frame["t"].to_numpy(), frame["e"].to_numpy(), horizon) - expected) < 1e-9
+    assert abs(pseudo.mean() - expected) < 0.05
+    assert pseudo.shape == (n,)

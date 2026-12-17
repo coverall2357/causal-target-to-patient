@@ -90,6 +90,44 @@ Writing these down first is what separates a test from a fishing trip.
   - Left out: KRAS (missing for 588 of 850 in OAK) and ALK (only 2 positive).
   - Every other column is used as a covariate for adjustment, not as a named
     modifier; anything found there is reported as exploratory.
+- **Modifier definitions** (2026-12-17), fixed before looking at any effect
+  within a modifier:
+  - *PD-L1 (OAK only):* high (TC3 or IC3) vs not. Secondary coding: any
+    expression (TC1/2/3 or IC1/2/3) vs none. Patients with an unknown category
+    are excluded from this modifier's analysis, and the count is shown.
+  - *Blood TMB:* main coding continuous on a log scale, log(1 + bTMB), only
+    patients with a value. Binary coding at the published cut-point of 16,
+    never a cut-point chosen from our data. *Confirmed 2026-12-17.* The cut-point of 16 was defined in POPLAR and
+    validated in OAK in the original paper, so POPLAR is not an independent
+    test of the binary coding; the continuous coding is the main one to
+    validate in POPLAR.
+  - *EGFR:* positive vs negative; patients not tested are excluded and the
+    count is shown. With few positives (85 in OAK) power is low, stated in
+    advance.
+  - *Smoking (secondary):* never vs ever (current or former).
+  - *Histology (secondary):* squamous vs non-squamous.
+  - *Prognosis score (secondary), baseline-risk model:* a Cox model of overall
+    survival in the docetaxel arm only, using ECOG (0 or 1), log baseline tumor
+    burden (sum of longest diameters) and number of metastatic sites. Every
+    patient gets a cross-fitted predicted risk (docetaxel patients scored out
+    of fold, so no one's own outcome enters their score), split into thirds.
+  - *Effect measure and tests:* the RMST difference at 18 months within each
+    level, with the hazard ratio reported alongside; two-sided tests. On the
+    RMST scale the interaction is tested by pseudo-observation regression with
+    robust standard errors (to be described when built); on the hazard scale
+    by a Cox interaction, stratified where needed.
+  - *Patient-level RMST outcome (decided 2026-12-17):* pseudo-observations
+    computed once on the pooled sample (all patients in the trial, both arms),
+    at the 18-month horizon. First check before use: the average of the
+    pseudo-observations within each arm must agree with the arm RMSTs from the
+    Kaplan-Meier fits (11.85 and 10.39 months in OAK) to within about 0.1
+    months. If it does not, switch to within-arm computation and record why.
+    *Result (OAK):* 11.87 and 10.42 months, so the check passed and the pooled
+    computation stands.
+  - *Multiplicity:* the three primary modifiers (PD-L1, blood TMB, EGFR) form
+    the confirmatory family, with a Holm correction at 0.05; the three
+    secondary modifiers are reported with ordinary 95% intervals and labeled
+    secondary. Anything outside the list is exploratory.
 
 ## 1. Pre-processing
 

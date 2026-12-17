@@ -97,3 +97,37 @@ def survival_difference(data: pd.DataFrame, time: str, event: str, treated: str,
     fits = _fit_arms(data, time, event, treated)
     (s_1, v_1), (s_0, v_0) = [_survival_and_variance(fit, at) for fit in fits]
     return _contrast(s_1, s_0, v_1 + v_0)
+
+
+def _km_rmst(time: np.ndarray, event: np.ndarray, horizon: float) -> float:
+    """Area under the Kaplan-Meier curve from 0 to the horizon."""
+    order = np.argsort(time, kind="stable")
+    time, event = time[order], event[order]
+    event_times = np.unique(time[(event == 1) & (time <= horizon)])
+    at_risk = len(time) - np.searchsorted(time, event_times, side="left")
+    deaths = np.array([np.sum((time == t) & (event == 1)) for t in event_times])
+    steps = np.concatenate([[0.0], event_times, [horizon]])
+    level = np.concatenate([[1.0], np.cumprod(1 - deaths / at_risk)])
+    return float(np.sum(level * np.diff(steps)))
+
+
+def rmst_pseudo_observations(data: pd.DataFrame, time: str, event: str,
+                             horizon: float) -> np.ndarray:
+    """One restricted-mean-survival value per patient, from the pooled sample.
+
+    Patient i gets n * RMST(everyone) - (n - 1) * RMST(everyone but i). The
+    average over patients equals the pooled RMST, and the values can be used as
+    an ordinary outcome in a regression (Andersen and Perme, 2010). Row order
+    follows the data.
+    """
+    t = data[time].to_numpy(dtype=float)
+    e = data[event].to_numpy(dtype=int)
+    n = len(t)
+    whole = _km_rmst(t, e, horizon)
+    keep = np.ones(n, dtype=bool)
+    out = np.empty(n)
+    for i in range(n):
+        keep[i] = False
+        out[i] = n * whole - (n - 1) * _km_rmst(t[keep], e[keep], horizon)
+        keep[i] = True
+    return out
