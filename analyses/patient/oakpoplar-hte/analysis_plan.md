@@ -84,3 +84,9 @@ Writing these down first is what separates a test from a fishing trip.
 - Heterogeneity evidence: calibration, RATE, TOC plot, distribution of individual effect estimates.
 - Limitations: sample size, biopsy selection, response as the outcome.
 - A one-sentence conclusion with its strength stated (e.g. "no reliable heterogeneity detected at this sample size", or "candidate modifier X, to be tested in Y"), which can go back into the mechanism knowledge base as an effect-modifier claim.
+
+## Tools
+
+- **Plots:** matplotlib, with the shared style and plot functions in `patient/plotting.py` (decided 2026-12-16), so every analysis looks the same and a different package would only mean changing that file.
+- **Balance and selection checks:** `patient/balance.py`, one function for both "arm vs arm" and "has the measurement vs not".
+- **Heterogeneity models:** EconML for forests and doubly robust learners; grf (causal survival forest) called from Python through rpy2 for the survival outcome.
