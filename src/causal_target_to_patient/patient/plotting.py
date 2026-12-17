@@ -12,7 +12,10 @@ import math
 
 import matplotlib.pyplot as plt
 import pandas as pd
-from matplotlib.ticker import FuncFormatter, MultipleLocator
+from lifelines import KaplanMeierFitter
+from matplotlib.ticker import FuncFormatter, MultipleLocator, PercentFormatter
+
+from causal_target_to_patient.patient.survival import follow_up_grid, number_at_risk
 
 BLUE = "#257de0"
 ORANGE = "#f47230"
@@ -20,6 +23,8 @@ INK = "#191919"
 MUTED = "#666666"
 BAND = "#eeeeee"
 STEM = "#d9d9d9"
+CONTROL = "#8c8c8c"
+SERIES = [BLUE, CONTROL, ORANGE]
 
 
 def apply_style() -> None:
@@ -82,6 +87,14 @@ def _layout(smd: pd.Series, groups: dict[str, list[str]] | None):
     return rows
 
 
+def _header(fig, title: str, subtitle: str | None, top: float, height: float) -> None:
+    """Left-aligned bold title and gray subtitle above the plot; call after the axes are set."""
+    fig.tight_layout(rect=(0, 0, 1, 1 - top / height))
+    fig.text(0.015, 1 - 0.12 / height, title, fontsize=11, fontweight="bold", va="top")
+    if subtitle:
+        fig.text(0.015, 1 - 0.42 / height, subtitle, fontsize=8.5, color=MUTED, va="top")
+
+
 def love_plot(smd: pd.Series, band: float, title: str, subtitle: str | None = None,
               groups: dict[str, list[str]] | None = None):
     """Covariate balance as a dot plot: one row per covariate, difference on the x-axis.
@@ -127,8 +140,72 @@ def love_plot(smd: pd.Series, band: float, title: str, subtitle: str | None = No
     ax.xaxis.set_major_locator(MultipleLocator(0.1))
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{round(v, 2):g}"))
     ax.set_xlabel("standardized mean difference")
-    fig.tight_layout(rect=(0, 0, 1, 1 - top / height))
-    fig.text(0.015, 1 - 0.12 / height, title, fontsize=11, fontweight="bold", va="top")
-    if subtitle:
-        fig.text(0.015, 1 - 0.42 / height, subtitle, fontsize=8.5, color=MUTED, va="top")
+    _header(fig, title, subtitle, top, height)
+    return fig
+
+
+def survival_plot(data: pd.DataFrame, time: str, event: str, group: str, groups: dict,
+                  title: str, subtitle: str | None = None, horizon: float | None = None,
+                  step: float = 3.0, xmax: float | None = None,
+                  ylabel: str = "Overall survival", xlabel: str = "Months since randomization"):
+    """Kaplan-Meier curves with 95% bands and a numbers-at-risk table underneath.
+
+    groups: {value in the group column: label}, in drawing order; the first gets blue,
+        the second gray, so put the treated arm first.
+    horizon: draws a dashed line at the chosen analysis time, if given.
+    xmax: stop the time axis here (the tail, with only a few patients at risk, is not shown).
+    """
+    keys = list(groups)
+    times = [t for t in follow_up_grid(data, time, step) if xmax is None or t <= xmax]
+    top = 0.95 if subtitle else 0.6
+    height = 4.6 + 0.22 * len(keys) + top
+    fig, (ax, table) = plt.subplots(
+        2, 1, figsize=(6.2, height), sharex=True,
+        gridspec_kw={"height_ratios": [4.6, 0.22 * len(keys) + 0.5]},
+    )
+
+    for key, color in zip(keys, SERIES):
+        subset = data[data[group] == key]
+        fit = KaplanMeierFitter().fit(subset[time], subset[event], label=groups[key])
+        curve, band = fit.survival_function_.iloc[:, 0], fit.confidence_interval_
+        ax.fill_between(band.index, band.iloc[:, 0], band.iloc[:, 1], step="post",
+                        color=color, alpha=0.14, lw=0)
+        ax.step(curve.index, curve.values, where="post", color=color, lw=1.8, label=groups[key])
+        censored = subset.loc[subset[event] == 0, time]
+        ax.plot(censored, fit.survival_function_at_times(censored).values, "|", color=color,
+                ms=5, mew=0.8, alpha=0.7)
+
+    if horizon is not None:
+        ax.axvline(horizon, color=MUTED, lw=0.8, ls=(0, (4, 3)))
+        ax.text(horizon, 1.02, f"horizon {horizon:g} months", ha="center", va="bottom",
+                fontsize=7.5, color=MUTED)
+    ax.set_xlim(-0.6, (xmax if xmax is not None else max(times)) + 0.6)
+    ax.set_ylim(0, 1)
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.set_ylabel(ylabel)
+    ax.grid(axis="y", color="#f0f0f0", lw=0.6)
+    ax.legend(frameon=False, loc="upper right", fontsize=8.5)
+    ax.spines["bottom"].set_visible(False)
+    ax.tick_params(axis="x", length=0, labelbottom=False)
+
+    counts = number_at_risk(data, time, group, keys, times)
+    table.set_xlim(ax.get_xlim())
+    for row, (key, color) in enumerate(zip(keys, SERIES)):
+        y = len(keys) - 1 - row
+        for t in times:
+            table.text(t, y, f"{counts.loc[key, t]}", ha="center", va="center", fontsize=8,
+                       color=INK)
+        table.text(-0.01, y, groups[key], transform=table.get_yaxis_transform(), ha="right",
+                   va="center", fontsize=8.5, color=color, fontweight="bold")
+    table.set_ylim(-0.6, len(keys) - 0.4)
+    table.set_yticks([])
+    table.set_xticks(times)
+    table.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    table.set_xlabel(xlabel)
+    table.set_title("Number at risk", loc="left", fontsize=8, color=MUTED, pad=2)
+    for side in ("top", "left", "right"):
+        table.spines[side].set_visible(False)
+    table.spines["bottom"].set_visible(True)
+
+    _header(fig, title, subtitle, top, height)
     return fig

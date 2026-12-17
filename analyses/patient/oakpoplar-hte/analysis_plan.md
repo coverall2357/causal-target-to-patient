@@ -38,12 +38,47 @@ Writing these down first is what separates a test from a fishing trip.
   - Exploratory: objective response (CR or PR), in everyone randomized; NE
     and blank count as non-responders, as in the trials' own reporting
     (decided 2026-12-16).
-  - The horizon is chosen from OAK's survival curves and follow-up (first
-    notebook step): long enough to capture the difference, short enough that
-    many patients are still followed in both arms.
+  - **Horizon: 18 months** (decided 2026-12-17; reasoning below).
   - OS includes the effect of later treatment (many docetaxel patients later
     received immunotherapy), so the contrast is "atezolizumab first vs
     docetaxel first".
+- **How the 18-month horizon was chosen** (2026-12-17):
+  - *Rule:* the latest 3-month mark at which at least 20% of patients in each
+    OAK arm are still under follow-up. The rule uses only follow-up counts,
+    never an effect estimate.
+  - *Numbers at risk in OAK* (atezolizumab / docetaxel, of 425 each):
+    12 months 218 / 151 (51% / 36%); 15 months 188 / 123 (44% / 29%);
+    18 months 157 / 98 (37% / 23%); 21 months 74 / 51 (17% / 12%);
+    24 months 28 / 16 (7% / 4%). The rule gives 18 months.
+  - *Why not longer:* the number at risk falls steeply between 18 and 21
+    months (many patients were censored at the data cut-off), and beyond that
+    the heterogeneity models would lean on a few patients carrying large
+    censoring weights. At 24 months only 16 docetaxel patients remain.
+  - *POPLAR:* the same horizon works there. At 18 months 50 of 144
+    (atezolizumab) and 29 of 143 (docetaxel) patients are still followed,
+    which is 35% and 20%.
+  - *Why not shorter:* a short horizon averages over the first months, when
+    immunotherapy typically shows no benefit yet (a known pattern, not
+    something taken from our curves) and would understate the effect. This was
+    a supporting argument, not the basis of the choice; the rule above decides.
+  - *What we had seen before choosing:* the overall survival curves by arm in
+    OAK; the overall hazard ratios (OAK overall survival 0.73 (0.62, 0.86),
+    matching the published 0.73 (0.62, 0.87), used to check the loader; OAK
+    progression-free survival 0.94 (0.81, 1.08); POPLAR overall survival
+    0.68 (0.51, 0.89)); and the numbers at risk.
+  - *What we had not seen:* RMST differences at any horizon; survival or
+    treatment effects within any named modifier (PD-L1, blood TMB, EGFR,
+    smoking, histology, the prognosis score); survival split by blood TMB
+    availability; any individual-level estimate. Nothing seen could have
+    tuned the horizon to the heterogeneity results.
+  - *Commitments:* RMST differences are not computed at several horizons in
+    order to pick one. Sensitivity analyses at 12 and 21 months are reported
+    whatever they show. The survival split by blood TMB availability is not
+    one of the named modifiers and will be labeled exploratory when run.
+  - *Open item:* the POPLAR hazard ratio (0.68) differs from the 0.73
+    (0.53, 0.99) in the original POPLAR report. Likely a different data
+    cut-off or Cox setup, but unverified; check before POPLAR is used as the
+    validation set.
 - **Candidate effect modifiers** (decided 2026-12-16), named before looking at
   any outcome-by-covariate results:
   - Primary: PD-L1 (full OAK model only), blood TMB, EGFR mutation.
