@@ -26,7 +26,9 @@ Writing these down first is what separates a test from a fishing trip.
      variables and blood TMB), trained on OAK and validated in POPLAR;
   2. a *full OAK* model that adds PD-L1, validated within OAK only
      (cross-fitting, calibration, RATE on held-out folds).
-  Comparing them shows how much PD-L1 adds beyond the shared covariates.
+  Comparing them shows how much PD-L1 adds beyond the shared covariates; the
+  comparison is made on the same patients, those with both blood TMB and
+  PD-L1 (decided 2026-12-17, see "Exploratory looks so far").
   POPLAR's PD-L1 was measured in the trial but is not in the released table;
   getting it would mean redoing the POPLAR analysis inside Vivli (Roche's
   terms forbid linking Vivli data to the public table). Revisit only if PD-L1
@@ -119,6 +121,27 @@ Writing these down first is what separates a test from a fishing trip.
 - Heterogeneity evidence: calibration, RATE, TOC plot, distribution of individual effect estimates.
 - Limitations: sample size, biopsy selection, response as the outcome.
 - A one-sentence conclusion with its strength stated (e.g. "no reliable heterogeneity detected at this sample size", or "candidate modifier X, to be tested in Y"), which can go back into the mechanism knowledge base as an effect-modifier claim.
+
+## Exploratory looks so far
+
+Looks at effects within subgroups that are not among the named modifiers.
+They are post hoc, uncorrected for multiplicity, and do not change the named list.
+
+- **Blood TMB availability** (seen 2026-12-17, after the horizon was set). OAK
+  overall survival, atezolizumab vs docetaxel:
+  - with a blood TMB value (642 patients): hazard ratio 0.66 (0.55, 0.79);
+  - without a value (208 patients): hazard ratio 1.06 (0.72, 1.56);
+  - Cox model with a treatment-by-availability interaction, stratified by
+    availability: ratio of hazard ratios 0.62 (0.41, 0.95), p = 0.029.
+  - Patients without a value have less tumor burden and survive longer on
+    docetaxel, so availability is prognostic as well as possibly predictive.
+    A plausible reading is that it stands in for tumor burden; that
+    hypothesis is tested through the named prognosis-score modifier, not
+    through this split.
+  - *Consequence for the design (decided 2026-12-17):* the portable model
+    trains on a group where the average benefit is larger than in OAK overall,
+    so the portable and full models are compared on the same patients, those
+    with both blood TMB and PD-L1, to show how much PD-L1 adds.
 
 ## Tools
 
