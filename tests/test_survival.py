@@ -63,3 +63,50 @@ def test_survival_plot_stops_the_axis_and_table_at_xmax():
     assert curves.get_xlim()[1] < 13
     assert len(list(table.get_xticks())) == 5
     plt.close(fig)
+
+
+def test_rmst_difference_recovers_the_simulated_truth():
+    # exponential survival, rates 0.05 vs 0.10: RMST up to 18 months is 11.87 vs 8.35
+    result = survival.rmst_difference(simulate(n=6000), "months", "died", "treated", horizon=18)
+    assert result["difference"] == pytest.approx(3.52, abs=0.35)
+    assert result["low"] < result["difference"] < result["high"]
+    assert result["treated"] > result["control"]
+
+
+def test_survival_difference_recovers_the_simulated_truth():
+    # survival at 12 months: exp(-0.6) = 0.549 vs exp(-1.2) = 0.301
+    result = survival.survival_difference(simulate(n=6000), "months", "died", "treated", at=12)
+    assert result["difference"] == pytest.approx(0.248, abs=0.04)
+    assert result["low"] < result["difference"] < result["high"]
+
+
+def test_survival_interval_agrees_with_the_cox_effect_direction():
+    data = simulate(n=3000)
+    assert survival.rmst_difference(data, "months", "died", "treated", 18)["low"] > 0
+    assert survival.hazard_ratio(data, "months", "died", "treated")[2] < 1
+
+
+def test_greenwood_variance_matches_lifelines_interval():
+    from lifelines import KaplanMeierFitter
+    data = simulate(n=2000)
+    fit = KaplanMeierFitter().fit(data["months"], data["died"])
+    s, v = survival._survival_and_variance(fit, 12)
+    low, high = fit.confidence_interval_survival_function_.loc[:12].iloc[-1]
+    assert s - 1.96 * v ** 0.5 == pytest.approx(low, abs=0.01)
+    assert s + 1.96 * v ** 0.5 == pytest.approx(high, abs=0.01)
+
+
+def test_rmst_matches_lifelines_and_a_bootstrap():
+    from lifelines import KaplanMeierFitter
+    from lifelines.utils import restricted_mean_survival_time
+    data = simulate(n=800, seed=3)
+    fit = KaplanMeierFitter().fit(data["months"], data["died"])
+    rmst, variance = survival._rmst_and_variance(fit, 18)
+    assert rmst == pytest.approx(restricted_mean_survival_time(fit, t=18), abs=1e-3)
+    rng = np.random.default_rng(1)
+    boot = []
+    for _ in range(300):
+        sample = data.iloc[rng.integers(0, len(data), len(data))]
+        boot.append(survival._rmst_and_variance(
+            KaplanMeierFitter().fit(sample["months"], sample["died"]), 18)[0])
+    assert variance == pytest.approx(np.var(boot, ddof=1), rel=0.25)

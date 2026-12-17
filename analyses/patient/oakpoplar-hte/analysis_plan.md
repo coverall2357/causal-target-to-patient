@@ -103,6 +103,31 @@ Writing these down first is what separates a test from a fishing trip.
 ## 2. Analysis
 
 - **Average effect first,** with a confidence interval; every heterogeneity claim is read against it.
+- **Conventional analysis first** (added 2026-12-17), one step at a time, each
+  added as needed and logged in the notebook:
+  1. *Proportional hazards check:* Schoenfeld tests and hazard ratios by time
+     window, because the curves seemed to separate late (typical of
+     immunotherapy). **Done 2026-12-17, OAK overall survival:** no evidence
+     against proportional hazards (Schoenfeld p = 0.44 with Kaplan-Meier time,
+     0.45 with rank time). Hazard ratios by window: 0-3 months 0.85
+     (0.58, 1.25); 3-6 months 0.73 (0.51, 1.04); 6-12 months 0.63
+     (0.47, 0.84); 12-24 months 0.82 (0.60, 1.13); the intervals overlap each
+     other and the overall 0.73. The test has limited power, so this is
+     "nothing contradicts the assumption", not proof. RMST remains the main
+     outcome because it is on an absolute, interpretable scale and does not
+     depend on the assumption, not because the check found a violation; the
+     hazard ratio and the RMST difference agree in direction.
+  2. *Sensitivity analyses of the average effect:* stratified by the trial's
+     design factors, adjusted for baseline covariates, and at 12 and 21 months.
+  3. *Prespecified subgroup analyses:* the treatment effect within each level
+     of each named modifier, the treatment-by-modifier interaction test, and a
+     forest plot (this is the simple baseline below).
+  4. *Continuous biomarkers* (blood TMB, and any continuous modifier): modelled
+     as continuous, with splines or sliding windows, not by hunting for a
+     cut-point; any cut-point comes from the literature.
+  5. *Multiplicity:* the named modifiers are tested as a family; anything
+     outside the list is labeled exploratory.
+  6. *Replication:* the same steps in POPLAR.
 - **Simple baseline:** a model with treatment x modifier interactions for the pre-named modifiers.
 - **Flexible estimates:** a causal forest and a doubly robust learner, with cross-fitting.
 - **Simulation check:** the same pipeline on simulated data of the same size with a known effect, to show what this sample size can and cannot detect.
